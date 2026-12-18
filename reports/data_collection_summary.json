@@ -1,0 +1,36 @@
+{
+    "project": "Phishing Link Checker",
+    "stage": "Day 1 - Data Collection",
+    "label_convention": {
+        "1": "Phishing",
+        "0": "Legitimate candidate"
+    },
+    "source_status": {
+        "phishtank": "FAILED: 429 Client Error: Too Many Requests for url: https://data.phishtank.com/data/online-valid.csv",
+        "openphish": "SUCCESS: 300 URLs",
+        "tranco": "SUCCESS: 20000 domains"
+    },
+    "collection_statistics": {
+        "received_records": 20300,
+        "invalid_records": 0,
+        "duplicate_records": 0,
+        "label_conflicts": 0,
+        "source_counts": {
+            "openphish": {
+                "received": 300,
+                "valid": 300
+            },
+            "tranco_top_sites_proxy": {
+                "received": 20000,
+                "valid": 20000
+            }
+        }
+    },
+    "class_counts": {
+        "phishing": 300,
+        "legitimate_candidates": 20000
+    },
+    "total_unique_urls": 20300,
+    "dataset_file": "datasets\\processed\\urls.csv",
+    "data_quality_note": "Tranco popularity rankings are weak benign labels. They do not guarantee that every listed URL or page is harmless. Labels retain their source for auditing."
+}

@@ -1,0 +1,16 @@
+venv/
+.venv-check/
+.venv-final/
+__pycache__/
+*.py[cod]
+.env
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+.mypy_cache/
+*.log
+datasets/raw/
+datasets/processed/urls.csv
+models/*.joblib
+dist/
