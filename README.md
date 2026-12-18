@@ -1,0 +1,2 @@
+# phishing-link-checker
+.
