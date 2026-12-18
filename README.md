@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Phishing Link Checker
 
 A machine-learning-based phishing URL classification service built with Python, Scikit-learn, SQLite and FastAPI.
@@ -489,3 +490,7 @@ The project is designed to be extended during the subsequent development stages.
 **Machine Learning:** Scikit-learn
 
 **Database:** SQLite
+=======
+# phishing-link-checker
+.
+>>>>>>> df0820c7d6519dd9555e043c81b5449c7b0d6665
