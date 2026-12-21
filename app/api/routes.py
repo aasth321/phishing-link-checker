@@ -2,7 +2,7 @@
 """FastAPI routes for health monitoring and URL checking."""
 
 import logging
-
+from app.ml.prediction_cache import get_prediction_cache_stats
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -43,17 +43,22 @@ def health_check(
         model_loaded
         and database_status == "connected"
     )
-
+    day2_model_loaded = (
+        getattr(request.app.state, "day2_model", None) is not None
+    )
     return {
         "status": "healthy" if healthy else "degraded",
         "api": "running",
         "database": database_status,
         "model_loaded": model_loaded,
+        "day2_model_loaded": day2_model_loaded,
         "model_version": (
             request.app.state.model_version
             if model_loaded
             else None
         ),
+
+
     }
 
 
@@ -118,3 +123,8 @@ def check_url(
             status_code=500,
             detail="URL prediction failed.",
         ) from exc
+@router.get("/cache/stats")
+def get_cache_stats():
+    """Display Day 2 prediction cache statistics."""
+
+    return get_prediction_cache_stats()
