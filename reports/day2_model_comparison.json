@@ -1,0 +1,103 @@
+{
+    "model_version": "day2-v1",
+    "training_date": "2026-12-21T07:25:20.097565+00:00",
+    "dataset_size": 20300,
+    "training_size": 16258,
+    "testing_size": 4042,
+    "split_method": "StratifiedGroupKFold using registered domains",
+    "random_state": 42,
+    "train_test_registered_domain_overlap": 0,
+    "baseline": {
+        "accuracy": 0.9960415635823849,
+        "precision": 0.9333333333333333,
+        "recall": 0.6666666666666666,
+        "f1_score": 0.7777777777777778,
+        "confusion_matrix": [
+            [
+                3998,
+                2
+            ],
+            [
+                14,
+                28
+            ]
+        ],
+        "classification_report": {
+            "legitimate": {
+                "precision": 0.9965104685942173,
+                "recall": 0.9995,
+                "f1-score": 0.9980029955067399,
+                "support": 4000.0
+            },
+            "phishing": {
+                "precision": 0.9333333333333333,
+                "recall": 0.6666666666666666,
+                "f1-score": 0.7777777777777778,
+                "support": 42.0
+            },
+            "accuracy": 0.9960415635823849,
+            "macro avg": {
+                "precision": 0.9649219009637753,
+                "recall": 0.8330833333333334,
+                "f1-score": 0.8878903866422588,
+                "support": 4042.0
+            },
+            "weighted avg": {
+                "precision": 0.9958540015776519,
+                "recall": 0.9960415635823849,
+                "f1-score": 0.9957146582616592,
+                "support": 4042.0
+            }
+        }
+    },
+    "day2_improved_model": {
+        "accuracy": 0.9987629886194953,
+        "precision": 0.9302325581395349,
+        "recall": 0.9523809523809523,
+        "f1_score": 0.9411764705882353,
+        "confusion_matrix": [
+            [
+                3997,
+                3
+            ],
+            [
+                2,
+                40
+            ]
+        ],
+        "classification_report": {
+            "legitimate": {
+                "precision": 0.9994998749687422,
+                "recall": 0.99925,
+                "f1-score": 0.9993749218652331,
+                "support": 4000.0
+            },
+            "phishing": {
+                "precision": 0.9302325581395349,
+                "recall": 0.9523809523809523,
+                "f1-score": 0.9411764705882353,
+                "support": 42.0
+            },
+            "accuracy": 0.9987629886194953,
+            "macro avg": {
+                "precision": 0.9648662165541385,
+                "recall": 0.9758154761904761,
+                "f1-score": 0.9702756962267343,
+                "support": 4042.0
+            },
+            "weighted avg": {
+                "precision": 0.9987801255113382,
+                "recall": 0.9987629886194953,
+                "f1-score": 0.998770187834151,
+                "support": 4042.0
+            }
+        }
+    },
+    "metric_differences_day2_minus_baseline": {
+        "accuracy": 0.00272142503711037,
+        "precision": -0.0031007751937984773,
+        "recall": 0.2857142857142857,
+        "f1_score": 0.1633986928104575
+    },
+    "dataset_quality_note": "Tranco popular-domain labels are provisional benign candidates, not independently verified safe URLs. Domain-aware splitting keeps each registered domain in only one partition."
+}

@@ -1,6 +1,8 @@
 
 """Main FastAPI application."""
-
+from app.ml.prediction_cache import clear_prediction_cache
+from app.api.day2_routes import router as day2_router
+from app.ml.predict_day2 import load_day2_model
 import logging
 from contextlib import asynccontextmanager
 
@@ -45,7 +47,21 @@ async def lifespan(app: FastAPI):
             "Model could not be loaded. "
             "Prediction API will remain unavailable."
         )
+    clear_prediction_cache()
+    # Load the Day 2 model.
+    app.state.day2_model = None
 
+    try:
+       app.state.day2_model = load_day2_model()
+
+       logger.info(
+         "Day 2 model loaded successfully: day2-v1"
+    )
+
+    except Exception:
+         logger.exception(
+            "Day 2 model could not be loaded."
+       )
     yield
 
     app.state.model = None
@@ -63,7 +79,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
-
+app.include_router(day2_router)
 
 @app.get("/")
 def root():
