@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Link Protector</title>
+  <link rel="stylesheet" href="warning.css">
+</head>
+
+<body>
+  <main class="warning-card">
+
+    <div class="warning-icon">!</div>
+
+    <h1 id="heading">Security Warning</h1>
+
+    <p id="message">
+      This link could not be verified.
+    </p>
+
+    <section class="details">
+      <h2>Link Details</h2>
+
+      <p>
+        <strong>URL:</strong>
+        <span id="url"></span>
+      </p>
+
+      <p>
+        <strong>Detection Reason:</strong>
+        <span id="reason"></span>
+      </p>
+    </section>
+
+    <p class="safe-note">
+      For your protection, this website has not been opened.
+    </p>
+
+    <div class="button-group">
+      <button type="button" id="back-button">
+        Go Back to Safety
+      </button>
+
+      <button type="button" id="learn-more-button">
+        Learn More
+      </button>
+    </div>
+
+    <section id="learn-more-content" hidden>
+      <h2>How to Identify Phishing Links</h2>
+
+      <ul>
+        <li>
+          <strong>Check the domain name:</strong>
+          Look for unusual spellings, extra characters, or misleading website names.
+        </li>
+
+        <li>
+          <strong>Be careful with login requests:</strong>
+          Avoid entering passwords or personal details after clicking unexpected links.
+        </li>
+
+        <li>
+          <strong>Inspect the URL:</strong>
+          Watch for suspicious words, unusual URL paths, and unexpected parameters.
+        </li>
+
+        <li>
+          <strong>Protect your information:</strong>
+          Never share passwords, banking details, or OTPs on untrusted websites.
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script src="warning.js"></script>
+</body>
+</html>
