@@ -1,67 +1,64 @@
+"""Load the trained model and use it to classify URLs."""
 
-"""Load the saved model and generate URL predictions."""
+import json
 
 import joblib
 
-from app.core.config import MODEL_PATH, MODEL_VERSION
-from app.data.preprocessing import normalize_url
+from app.core.config import MODEL_INFO_PATH, MODEL_PATH
+from app.ml.explain import explain_prediction
+from app.ml.prediction_cache import prediction_cache
 
 
-def load_model():
-    """Load the saved model pipeline."""
+def load_model() -> dict:
+    """
+    Load the trained pipeline and its information file.
 
-    if not MODEL_PATH.exists():
+    Returns {"pipeline": <sklearn Pipeline>, "info": {...}}.
+    Raises FileNotFoundError when scripts/retrain_model.py has not been run.
+    """
+    if not MODEL_PATH.is_file():
         raise FileNotFoundError(
-            f"Trained model not found: {MODEL_PATH}. "
-            "Run the training module first."
+            f"Model not found: {MODEL_PATH}. Run: python -m scripts.retrain_model"
         )
 
-    return joblib.load(MODEL_PATH)
+    info = {}
+    if MODEL_INFO_PATH.is_file():
+        info = json.loads(MODEL_INFO_PATH.read_text(encoding="utf-8"))
+
+    return {"pipeline": joblib.load(MODEL_PATH), "info": info}
 
 
-def predict_url(url: str, model=None) -> dict:
-    """Predict whether a URL is phishing or legitimate."""
+def predict_url(normalized_url: str, model: dict, threshold: float) -> dict:
+    """
+    Classify one normalized URL with the ML model.
 
-    normalized_url = normalize_url(url)
+    The model gives a phishing probability between 0 and 1. The URL is
+    called phishing when that probability is at least `threshold`.
+    """
+    version = model["info"].get("model_version", "unknown")
+    cache_key = (normalized_url, version, threshold)
 
-    if normalized_url is None:
-        raise ValueError("Invalid HTTP or HTTPS URL.")
+    cached = prediction_cache.get(cache_key)
+    if cached is not None:
+        return cached
 
-    if model is None:
-        model = load_model()
+    pipeline = model["pipeline"]
+    phishing_probability = float(pipeline.predict_proba([normalized_url])[0][1])
+    is_phishing = phishing_probability >= threshold
 
-    predicted_value = int(
-        model.predict([normalized_url])[0]
-    )
+    explanation = explain_prediction(normalized_url, pipeline, is_phishing)
 
-    probabilities = model.predict_proba(
-        [normalized_url]
-    )[0]
-
-    classes = list(
-        model.named_steps["classifier"].classes_
-    )
-
-    phishing_probability = float(
-        probabilities[classes.index(1)]
-    )
-
-    confidence = float(
-        max(probabilities)
-    )
-
-    verdict = (
-        "phishing"
-        if predicted_value == 1
-        else "legitimate"
-    )
-
-    return {
-        "url": url,
-        "normalized_url": normalized_url,
-        "verdict": verdict,
-        "is_phishing": predicted_value == 1,
-        "confidence": confidence,
-        "phishing_probability": phishing_probability,
-        "model_version": MODEL_VERSION,
+    result = {
+        "verdict": "phishing" if is_phishing else "legitimate",
+        "phishing_probability": round(phishing_probability, 4),
+        # Confidence = the model's probability for the verdict it gave.
+        "confidence": round(
+            phishing_probability if is_phishing else 1 - phishing_probability, 4
+        ),
+        "model_version": version,
+        "reasons": explanation["reasons"],
+        "top_features": explanation["top_features"],
     }
+
+    prediction_cache.set(cache_key, result)
+    return result

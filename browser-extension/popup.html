@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Phishing Link Protector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img src="icons/icon48.png" alt="" class="logo">
+    <div>
+      <h1>Phishing Link Protector</h1>
+      <p class="backend"><span id="backend-dot" class="dot"></span><span id="backend-text">Checking backend...</span></p>
+    </div>
+  </header>
+
+  <section class="row toggle-row">
+    <div>
+      <strong>Automatic protection</strong>
+      <p class="hint">Check every website you open</p>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="protection-toggle" checked>
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  <section id="site-card" class="card">
+    <p class="label">Current website</p>
+    <p id="site-url" class="url">-</p>
+    <p id="site-verdict" class="verdict neutral">Loading...</p>
+    <p id="site-details" class="hint"></p>
+    <ul id="site-reasons" class="reasons"></ul>
+  </section>
+
+  <section class="card">
+    <p class="label">Check a link manually</p>
+    <form id="check-form" class="check-form">
+      <input id="check-input" type="text" placeholder="https://example.com/login" maxlength="4096" required>
+      <button type="submit">Check</button>
+    </form>
+    <p id="check-result" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <p class="label">Recent checks</p>
+    <ul id="recent-list" class="recent"><li class="hint">No checks yet.</li></ul>
+  </section>
+
+  <details class="card admin">
+    <summary>Admin tools</summary>
+    <p class="hint">Add the current website to the server's lists. Needs the admin API key from the backend's .env file.</p>
+    <input id="api-key-input" type="password" placeholder="Admin API key" autocomplete="off">
+    <div class="buttons">
+      <button type="button" id="save-key-button" class="secondary">Save key</button>
+      <button type="button" id="allow-button" class="safe">Allowlist site</button>
+      <button type="button" id="block-button" class="danger">Blocklist site</button>
+    </div>
+    <p id="admin-result" class="hint"></p>
+  </details>
+
+  <footer class="footer">
+    <a href="http://localhost:5173" target="_blank" rel="noopener">Open admin dashboard</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: FastAPI (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload", "--port", "8000"],
+      "cwd": "${workspaceFolder}",
+      "jinja": true,
+      "justMyCode": true
+    },
+    {
+      "name": "Dashboard: npm run dev",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/admin-console"
+    },
+    {
+      "name": "Tests: pytest (all)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v"],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    },
+    {
+      "name": "Model: retrain",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "scripts.retrain_model",
+      "cwd": "${workspaceFolder}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend + Dashboard",
+      "configurations": ["Backend: FastAPI (debug)", "Dashboard: npm run dev"],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,94 +1,96 @@
+"""
+FastAPI application entry point.
 
-"""Main FastAPI application."""
-from app.ml.prediction_cache import clear_prediction_cache
-from app.api.day2_routes import router as day2_router
-from app.ml.predict_day2 import load_day2_model
+Run from the project folder with:
+    uvicorn app.main:app --reload
+Then open http://127.0.0.1:8000/docs for the interactive API documentation.
+"""
+
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.api.routes import router
-from app.core.config import PROJECT_NAME, MODEL_VERSION
+from app.api import admin_routes, check_routes, list_routes
+from app.core import config
+from app.core.security import SecurityMiddleware
 from app.database.init_db import initialize_database
 from app.ml.predict import load_model
+from app.ml.prediction_cache import prediction_cache
+from app.services.domain_trust import load_trusted_domains
 
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-)
-
-logger = logging.getLogger(__name__)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logger = logging.getLogger("phishing_link_protector")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialize the database and load the saved model."""
-
-    logger.info("Starting Phishing Link Checker...")
+    """Runs once when the server starts: prepare database, model and settings."""
 
     initialize_database()
 
-    app.state.model = None
-    app.state.model_version = None
-
     try:
         app.state.model = load_model()
-        app.state.model_version = MODEL_VERSION
-
-        logger.info(
-            "Model loaded successfully: %s",
-            MODEL_VERSION,
-        )
-
+        logger.info("Model loaded: %s", app.state.model["info"].get("model_version"))
     except Exception:
-        logger.exception(
-            "Model could not be loaded. "
-            "Prediction API will remain unavailable."
-        )
-    clear_prediction_cache()
-    # Load the Day 2 model.
-    app.state.day2_model = None
+        # The API still starts so /health can report the problem.
+        app.state.model = None
+        logger.exception("Model could not be loaded. /api/check will return 503.")
 
-    try:
-       app.state.day2_model = load_day2_model()
+    app.state.settings = {
+        "threshold": config.PHISHING_THRESHOLD,
+        "trust_popular_domains": config.TRUST_POPULAR_DOMAINS,
+        "trusted_domains": load_trusted_domains(),
+    }
+    logger.info("Popular domains loaded: %d", len(app.state.settings["trusted_domains"]))
 
-       logger.info(
-         "Day 2 model loaded successfully: day2-v1"
-    )
-
-    except Exception:
-         logger.exception(
-            "Day 2 model could not be loaded."
-       )
+    prediction_cache.clear()
     yield
-
-    app.state.model = None
-
-    logger.info("Shutting down Phishing Link Checker.")
+    logger.info("Server stopped.")
 
 
 app = FastAPI(
-    title=PROJECT_NAME,
+    title=config.PROJECT_NAME,
     description=(
-        "Machine learning based phishing URL classification service."
+        "Machine-learning phishing URL detection API used by the Chrome extension "
+        "and the admin dashboard.\n\n"
+        "Public: `/health`, `/api/check`. Admin endpoints need the `X-API-Key` "
+        "header: click **Authorize** and paste the key from your `.env` file."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
-app.include_router(router)
-app.include_router(day2_router)
+# Only the dashboard's own address may call the API from a web page.
+# (The Chrome extension is allowed through its host_permissions instead.)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", "X-API-Key"],
+)
+app.add_middleware(SecurityMiddleware)
 
-@app.get("/")
+app.include_router(check_routes.router)
+app.include_router(list_routes.router)
+app.include_router(admin_routes.router)
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, error: Exception):
+    """Log unexpected errors but never send internal details to the client."""
+    logger.exception("Unexpected error on %s", request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
+
+
+@app.get("/", include_in_schema=False)
 def root():
-    """Basic API information."""
-
     return {
-        "project": PROJECT_NAME,
-        "message": "Phishing Link Checker API is running.",
+        "project": config.PROJECT_NAME,
         "documentation": "/docs",
-        "health_endpoint": "/health",
-        "prediction_endpoint": "/api/v1/check",
+        "health": "/health",
+        "check_endpoint": "POST /api/check",
     }

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warning: possible phishing site</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="warning.css">
+</head>
+<body>
+  <main class="warning-card">
+    <div class="warning-icon" aria-hidden="true">!</div>
+
+    <h1>Possible phishing website blocked</h1>
+    <p id="message">
+      Phishing Link Protector stopped this page because it looks like a
+      phishing website. Phishing sites try to steal passwords, bank details
+      and OTPs by imitating real websites.
+    </p>
+
+    <section class="details">
+      <h2>Details</h2>
+      <p><strong>Website:</strong> <span id="url" class="url"></span></p>
+      <p><strong>Decided by:</strong> <span id="source">-</span></p>
+      <p id="probability-row" hidden>
+        <strong>Phishing probability:</strong> <span id="probability"></span>
+      </p>
+      <div id="reasons-block" hidden>
+        <strong>Why:</strong>
+        <ul id="reasons"></ul>
+      </div>
+    </section>
+
+    <p class="safe-note">For your protection, this page has not been opened.</p>
+
+    <div class="button-group">
+      <button type="button" id="back-button">Go back to safety</button>
+      <button type="button" id="learn-more-button">Learn more</button>
+    </div>
+
+    <section id="learn-more-content" hidden>
+      <h2>How to recognise phishing links</h2>
+      <ul>
+        <li><strong>Check the domain name:</strong> look for misspellings (amaz0n, paypa1) or extra words (paypal-secure-login.xyz).</li>
+        <li><strong>Read the domain from the right:</strong> in <em>apple.com.verify-user.info</em> the real site is <em>verify-user.info</em>, not apple.com.</li>
+        <li><strong>Be careful with login requests:</strong> do not enter passwords after clicking links in unexpected emails or messages.</li>
+        <li><strong>Never share OTPs</strong>, card numbers or bank details on a site you reached from a link.</li>
+      </ul>
+    </section>
+
+    <details class="proceed-box">
+      <summary>I understand the risk and want to continue</summary>
+      <p>
+        The model can make mistakes. Continue only if you are sure this site
+        is safe. It will not be blocked again until you close Chrome.
+      </p>
+      <label class="confirm-label">
+        <input type="checkbox" id="confirm-risk">
+        I trust this website and accept the risk
+      </label>
+      <button type="button" id="proceed-button" disabled>Continue to the website</button>
+    </details>
+  </main>
+
+  <script src="warning.js"></script>
+</body>
+</html>

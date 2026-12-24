@@ -1,0 +1,14 @@
+{
+  "model_version": "url-lr-20261223-1929",
+  "trained_at": "2026-12-23T19:29:27+00:00",
+  "algorithm": "Character TF-IDF (3-5 chars) + 32 URL features + Logistic Regression",
+  "evaluated_with_threshold": 0.8,
+  "dataset_size": 108138,
+  "test_metrics": {
+    "accuracy": 0.9345,
+    "precision": 0.9778,
+    "recall": 0.7656,
+    "f1_score": 0.8588,
+    "false_positive_rate": 0.0061
+  }
+}

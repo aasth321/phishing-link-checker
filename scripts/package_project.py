@@ -1,141 +1,46 @@
+"""
+Create a clean ZIP of the project for sharing or submission.
 
-"""Create a clean Day 1 submission ZIP."""
+Run from the project folder:
+    python -m scripts.package_project
 
+The ZIP is written to dist/phishing-link-protector.zip and leaves out
+virtual environments, node_modules, caches, databases and the .env file
+(which contains your secret admin key).
+"""
+
+import zipfile
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = PROJECT_ROOT / "dist" / "phishing-link-protector.zip"
 
-DIST_DIR = PROJECT_ROOT / "dist"
-ZIP_PATH = DIST_DIR / "Phishing-Link-Checker-Day1.zip"
-
-REQUIRED_FILES = [
-    "README.md",
-    "requirements.txt",
-    "requirements-lock.txt",
-    ".env.example",
-    "app/main.py",
-    "models/phishing_model.joblib",
-    "phishing_checker.db",
-    "datasets/processed/urls.csv",
-    "reports/model_evaluation.json",
-    "reports/confusion_matrix.csv",
-]
-
-EXCLUDED_DIRS = {
-    "venv",
-    ".venv-check",
-    "__pycache__",
-    ".pytest_cache",
-    ".mypy_cache",
-    ".git",
-    "node_modules",
-    "dist",
+EXCLUDED_FOLDERS = {
+    ".git", ".venv", "venv", "node_modules", "__pycache__",
+    ".pytest_cache", "dist", ".idea",
 }
-
-EXCLUDED_FILES = {
-    ".env",
-}
-
-EXCLUDED_SUFFIXES = {
-    ".pyc",
-    ".pyo",
-    ".log",
-    ".wal",
-    ".shm",
-}
+EXCLUDED_FILES = {".env", ".DS_Store", "Thumbs.db"}
+EXCLUDED_SUFFIXES = {".db", ".sqlite3", ".pyc", ".log", ".tmp"}
 
 
-def main():
-    """Validate project artifacts and create the ZIP."""
+def should_include(path: Path) -> bool:
+    relative = path.relative_to(PROJECT_ROOT)
+    if any(part in EXCLUDED_FOLDERS for part in relative.parts):
+        return False
+    return path.name not in EXCLUDED_FILES and path.suffix not in EXCLUDED_SUFFIXES
 
-    missing = [
-        filename
-        for filename in REQUIRED_FILES
-        if not (PROJECT_ROOT / filename).is_file()
-    ]
 
-    if missing:
-        print("PACKAGING STOPPED.")
-        print("Required files are missing:")
+def main() -> None:
+    OUTPUT.parent.mkdir(exist_ok=True)
+    files = sorted(p for p in PROJECT_ROOT.rglob("*") if p.is_file() and should_include(p))
 
-        for filename in missing:
-            print("-", filename)
+    with zipfile.ZipFile(OUTPUT, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, Path("phishing-link-protector") / path.relative_to(PROJECT_ROOT))
 
-        return 1
-
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-
-    included_files = []
-
-    with ZipFile(
-        ZIP_PATH,
-        "w",
-        compression=ZIP_DEFLATED,
-        compresslevel=6,
-    ) as archive:
-
-        for path in PROJECT_ROOT.rglob("*"):
-
-            if not path.is_file():
-                continue
-
-            relative = path.relative_to(PROJECT_ROOT)
-
-            if any(
-                part in EXCLUDED_DIRS
-                for part in relative.parts
-            ):
-                continue
-
-            if path.name in EXCLUDED_FILES:
-                continue
-
-            if path.suffix.lower() in EXCLUDED_SUFFIXES:
-                continue
-
-            if path == ZIP_PATH:
-                continue
-
-            archive.write(
-                path,
-                relative.as_posix(),
-            )
-
-            included_files.append(relative.as_posix())
-
-    # Verify ZIP integrity.
-    with ZipFile(ZIP_PATH, "r") as archive:
-        bad_file = archive.testzip()
-
-        if bad_file:
-            print("ZIP integrity verification failed:", bad_file)
-            return 1
-
-        names = set(archive.namelist())
-
-        if any(
-            name == ".env" or name.startswith(".env/")
-            for name in names
-        ):
-            print("Private environment file detected.")
-            return 1
-
-    size_mb = ZIP_PATH.stat().st_size / (1024 * 1024)
-
-    print("\n===== DAY 1 PACKAGING SUCCESSFUL =====")
-    print("Project files included:", len(included_files))
-    print(f"ZIP size: {size_mb:.2f} MB")
-    print("ZIP location:", ZIP_PATH)
-    print("ZIP integrity: PASSED")
-    print("Private .env excluded: YES")
-
-    print("\nSubmission artifacts:")
-    for filename in REQUIRED_FILES:
-        print("[OK]", filename)
-
-    return 0
+    size_mb = OUTPUT.stat().st_size / 1_000_000
+    print(f"Created {OUTPUT} ({len(files)} files, {size_mb:.1f} MB)")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

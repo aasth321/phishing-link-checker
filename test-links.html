@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Phishing Link Protector - Demo links</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1e293b; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 17px; margin-top: 28px; }
+    li { margin: 8px 0; }
+    a { font-family: Consolas, monospace; }
+    .note { background: #f1f5f9; padding: 12px 14px; border-radius: 8px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>Phishing Link Protector - demo links</h1>
+  <p class="note">
+    Start the backend, load the extension, then open this file in Chrome (drag it into a tab)
+    and click the links. The "phishing-like" links use the reserved <b>.test</b> and
+    <b>.example</b> domains, which can never belong to a real website, so the demo is safe.
+  </p>
+
+  <h2>Legitimate - should open normally</h2>
+  <ul>
+    <li><a href="https://en.wikipedia.org/wiki/Phishing">https://en.wikipedia.org/wiki/Phishing</a> (popular domain rule)</li>
+    <li><a href="https://accounts.google.com/">https://accounts.google.com/</a> (popular domain rule)</li>
+    <li><a href="https://docs.python.org/3/library/urllib.parse.html">https://docs.python.org/3/library/urllib.parse.html</a></li>
+  </ul>
+
+  <h2>Phishing-like - should show the warning page</h2>
+  <ul>
+    <li><a href="http://paypal-secure-login.verify-account.test/signin">http://paypal-secure-login.verify-account.test/signin</a></li>
+    <li><a href="http://appleid.apple.com.verify-user.test/login">http://appleid.apple.com.verify-user.test/login</a></li>
+    <li><a href="http://sbi-netbanking-kyc-update.test/login.php">http://sbi-netbanking-kyc-update.test/login.php</a></li>
+    <li><a href="http://secure-login-verify-account.example/update/billing.php">http://secure-login-verify-account.example/update/billing.php</a></li>
+  </ul>
+
+  <h2>Allowlist / blocklist demo</h2>
+  <ol>
+    <li>In the dashboard, add <code>example.org</code> to the <b>Blocklist</b>.</li>
+    <li>Click <a href="https://example.org/">https://example.org/</a> - the warning says "Administrator blocklist".</li>
+    <li>Remove the entry again. The extension remembers results for 2 minutes, so the page opens normally again after that (or after restarting Chrome).</li>
+  </ol>
+</body>
+</html>

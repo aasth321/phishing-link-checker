@@ -1,0 +1,14 @@
+.venv/
+venv/
+.git/
+.vscode/
+**/__pycache__/
+.pytest_cache/
+*.db
+.env
+admin-console/
+browser-extension/
+datasets/
+dist/
+reports/
+tests/

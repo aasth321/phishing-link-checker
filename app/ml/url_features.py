@@ -63,12 +63,10 @@ FEATURE_NAMES = [
     "slash_count",
     "path_segment_count",
     "query_parameter_count",
-    "uses_https",
     "has_ip_address",
     "has_punycode",
     "has_port",
     "has_nonstandard_port",
-    "has_www_prefix",
     "has_query",
     "has_fragment",
     "encoded_character_count",
@@ -76,6 +74,27 @@ FEATURE_NAMES = [
     "has_shortener_domain",
     "double_slash_in_path",
 ]
+
+
+def clean_url_text(url: str) -> str:
+    """
+    Prepare a URL as text for the model.
+
+    The "http://", "https://" and leading "www." parts are removed because
+    our training datasets record them inconsistently (one source always
+    uses https://, another never has a scheme). Keeping them would teach
+    the model which dataset a URL came from instead of what phishing
+    looks like.
+    """
+    text = str(url or "").strip().lower()
+
+    if "://" in text:
+        text = text.split("://", 1)[1]
+
+    if text.startswith("www."):
+        text = text[4:]
+
+    return text
 
 
 def extract_url_features(raw_url: str) -> dict:
@@ -102,7 +121,6 @@ def extract_url_features(raw_url: str) -> dict:
         path = parsed.path or ""
         query = parsed.query or ""
         fragment = parsed.fragment or ""
-        scheme = parsed.scheme.lower()
 
         try:
             port = parsed.port
@@ -114,7 +132,6 @@ def extract_url_features(raw_url: str) -> dict:
         path = ""
         query = ""
         fragment = ""
-        scheme = ""
         port = None
 
     labels = [
@@ -190,12 +207,10 @@ def extract_url_features(raw_url: str) -> dict:
             [segment for segment in path.split("/") if segment]
         ),
         "query_parameter_count": len(query_parameters),
-        "uses_https": int(scheme == "https"),
         "has_ip_address": has_ip,
         "has_punycode": int("xn--" in hostname),
         "has_port": int(port is not None),
         "has_nonstandard_port": nonstandard_port,
-        "has_www_prefix": int(hostname.startswith("www.")),
         "has_query": int(bool(query)),
         "has_fragment": int(bool(fragment)),
         "encoded_character_count": encoded_count,
@@ -222,7 +237,7 @@ class URLFeatureExtractor(BaseEstimator, TransformerMixin):
         rows = []
 
         for url in X:
-            features = extract_url_features(url)
+            features = extract_url_features(clean_url_text(url))
 
             rows.append([
                 features[name] for name in FEATURE_NAMES

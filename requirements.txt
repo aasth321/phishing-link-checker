@@ -1,14 +1,27 @@
-fastapi
-uvicorn[standard]
-scikit-learn
-pandas
-numpy
-sqlalchemy
-pydantic
-pydantic-settings
-joblib
-requests
-python-dotenv
-pytest
-httpx
-tldextract
+# Python packages for the backend, the ML model and the tests.
+# Versions are fixed so the saved model loads exactly as it was trained
+# (a model saved with one scikit-learn version may not load in another).
+
+# Web API
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# Database
+SQLAlchemy==2.1.10
+
+# Machine learning
+scikit-learn==1.10.0
+scipy==1.18.1
+numpy==2.5.5
+pandas==3.1.2
+joblib==1.6.0
+tldextract==5.4.0
+
+# Data collection script (scripts/collect_data.py)
+requests==2.34.2
+
+# Tests
+pytest==9.2.0
+httpx2==2.18.1

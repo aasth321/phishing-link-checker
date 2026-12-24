@@ -1,5 +1,4 @@
-
-"""SQLAlchemy models for the Phishing Link Checker."""
+"""Database tables (SQLAlchemy models)."""
 
 from datetime import datetime, timezone
 
@@ -8,7 +7,6 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
-    Index,
     Integer,
     String,
     Text,
@@ -19,219 +17,97 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.connection import Base
 
 
-def utc_now():
-    """Return the current UTC time."""
+def utc_now() -> datetime:
+    """Current time in UTC."""
     return datetime.now(timezone.utc)
 
 
-
 class URLRecord(Base):
-    """Stores collected original and normalized URLs."""
+    """One row per unique URL that has been checked."""
 
     __tablename__ = "urls"
 
-    __table_args__ = (
-    CheckConstraint(
-        "true_label IS NULL OR true_label IN (0, 1)",
-        name="check_url_true_label",
-    ),
-)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    original_url: Mapped[str] = mapped_column(Text, nullable=False)
+    normalized_url: Mapped[str] = mapped_column(Text, unique=True, index=True, nullable=False)
+    hostname: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
-    id: Mapped[int] = mapped_column(
-        Integer,
-        primary_key=True,
-    )
-
-    original_url: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
-    )
-
-    normalized_url: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
-        unique=True,
-        index=True,
-    )
-
-    source: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
-
-    true_label: Mapped[int | None] = mapped_column(
-    Integer,
-    nullable=True,
-)
-
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=utc_now,
-        nullable=False,
-    )
-
-    verdicts = relationship(
-        "Verdict",
-        back_populates="url",
-        cascade="all, delete-orphan",
-    )
-
-    reports = relationship(
-        "Report",
-        back_populates="url",
-    )
-
+    verdicts = relationship("Verdict", back_populates="url", cascade="all, delete-orphan")
 
 
 class Verdict(Base):
-    """Stores URL classification results."""
+    """One row per check: the result for a URL at a point in time."""
 
     __tablename__ = "verdicts"
-
     __table_args__ = (
+        CheckConstraint("predicted_label IN ('phishing', 'legitimate')", name="check_label"),
         CheckConstraint(
-            "predicted_label IN ('phishing', 'legitimate')",
-            name="check_predicted_label",
+            "phishing_probability IS NULL OR "
+            "(phishing_probability >= 0 AND phishing_probability <= 1)",
+            name="check_probability",
         ),
-        CheckConstraint(
-            "confidence_score >= 0 AND confidence_score <= 1",
-            name="check_confidence",
-        ),
-        Index("idx_verdict_url_id", "url_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    url_id: Mapped[int] = mapped_column(ForeignKey("urls.id"), index=True, nullable=False)
+    predicted_label: Mapped[str] = mapped_column(String(20), nullable=False)
 
-    url_id: Mapped[int] = mapped_column(
-        ForeignKey("urls.id"),
-        nullable=False,
-    )
+    # "model", "allow_list", "block_list" or "popular_domain".
+    decision_source: Mapped[str] = mapped_column(String(30), nullable=False)
 
-    predicted_label: Mapped[str] = mapped_column(
-        String(20),
-        nullable=False,
-    )
+    # Only filled for model decisions; list rules have no probability.
+    phishing_probability: Mapped[float | None] = mapped_column(Float, nullable=True)
 
-    confidence_score: Mapped[float] = mapped_column(
-        Float,
-        nullable=False,
-    )
+    model_version: Mapped[str] = mapped_column(String(80), nullable=False)
 
-    model_version: Mapped[str] = mapped_column(
-        String(80),
-        nullable=False,
-    )
+    # Who asked: "extension", "dashboard" or "api".
+    client: Mapped[str] = mapped_column(String(20), default="api", nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=utc_now,
-        nullable=False,
+        DateTime(timezone=True), default=utc_now, index=True
     )
 
     url = relationship("URLRecord", back_populates="verdicts")
 
 
 class URLListEntry(Base):
-    """Stores administrator-maintained allow and block list entries."""
+    """Allowlist and blocklist entries managed by the administrator."""
 
     __tablename__ = "lists"
-
     __table_args__ = (
-        CheckConstraint(
-            "list_type IN ('allow', 'block')",
-            name="check_list_type",
-        ),
-        UniqueConstraint(
-            "url",
-            "list_type",
-            name="unique_url_list_type",
-        ),
+        CheckConstraint("list_type IN ('allow', 'block')", name="check_list_type"),
+        CheckConstraint("match_type IN ('domain', 'url')", name="check_match_type"),
+        UniqueConstraint("value", "list_type", name="unique_value_list_type"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
-    url: Mapped[str] = mapped_column(Text, nullable=False)
+    # A domain ("example.com") or a full normalized URL.
+    value: Mapped[str] = mapped_column(Text, nullable=False)
 
-    list_type: Mapped[str] = mapped_column(
-        String(10),
-        nullable=False,
-    )
+    list_type: Mapped[str] = mapped_column(String(10), nullable=False)
+
+    # "domain" matches the domain and all its subdomains;
+    # "url" matches exactly one page.
+    match_type: Mapped[str] = mapped_column(String(10), nullable=False)
 
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=utc_now,
-        nullable=False,
-    )
-
-
-class Report(Base):
-    """Stores reports associated with collected URLs."""
-
-    __tablename__ = "reports"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-
-    url_id: Mapped[int] = mapped_column(
-        ForeignKey("urls.id"),
-        nullable=False,
-    )
-
-    report_type: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-    )
-
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=utc_now,
-        nullable=False,
-    )
-
-    url = relationship("URLRecord", back_populates="reports")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
 class ModelVersion(Base):
-    """Stores model versions and actual training evaluation results."""
+    """Training results of each model version (filled by the retraining script)."""
 
     __tablename__ = "model_versions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-
-    version: Mapped[str] = mapped_column(
-        String(80),
-        nullable=False,
-        unique=True,
-    )
-
-    model_name: Mapped[str] = mapped_column(
-        String(150),
-        nullable=False,
-    )
-
-    training_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=utc_now,
-        nullable=False,
-    )
-
-    dataset_size: Mapped[int] = mapped_column(
-        Integer,
-        nullable=False,
-    )
-
+    version: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    training_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    dataset_size: Mapped[int] = mapped_column(Integer, nullable=False)
     accuracy: Mapped[float | None] = mapped_column(Float)
-
     precision: Mapped[float | None] = mapped_column(Float)
-
     recall: Mapped[float | None] = mapped_column(Float)
-
     f1_score: Mapped[float | None] = mapped_column(Float)
-
-    model_path: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
-    )
+    model_path: Mapped[str] = mapped_column(Text, nullable=False)

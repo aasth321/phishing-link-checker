@@ -1,0 +1,31 @@
+# Start everything with:  docker compose up --build
+#   Backend API + Swagger:  http://127.0.0.1:8000/docs
+#   Admin dashboard:        http://localhost:5173
+# Create .env first (copy .env.example and set ADMIN_API_KEY).
+
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      # Keep the database in a Docker volume so data survives restarts.
+      DATABASE_URL: sqlite:////app/data/phishing_protector.db
+    volumes:
+      - backend-data:/app/data
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./admin-console
+      args:
+        VITE_API_URL: http://127.0.0.1:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:

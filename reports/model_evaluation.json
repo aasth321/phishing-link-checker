@@ -1,62 +1,116 @@
 {
-    "model_version": "baseline-v1",
-    "model_name": "Character TF-IDF + Logistic Regression",
-    "training_date": "2026-12-18T17:12:12.778128+00:00",
-    "dataset_size": 20300,
-    "training_size": 16240,
-    "testing_size": 4060,
-    "split_method": "Stratified random URL-level 80:20 split",
-    "random_state": 42,
-    "class_distribution": {
-        "0": 20000,
-        "1": 300
-    },
-    "source_distribution": {
-        "tranco_top_sites_proxy": 20000,
-        "openphish": 300
-    },
-    "metrics": {
-        "accuracy": 0.9963054187192119,
-        "precision": 0.9591836734693877,
-        "recall": 0.7833333333333333,
-        "f1_score": 0.8623853211009175,
-        "confusion_matrix": [
-            [
-                3998,
-                2
-            ],
-            [
-                13,
-                47
-            ]
-        ],
-        "classification_report": {
-            "legitimate": {
-                "precision": 0.9967589129892794,
-                "recall": 0.9995,
-                "f1-score": 0.9981275745849457,
-                "support": 4000.0
-            },
-            "phishing": {
-                "precision": 0.9591836734693877,
-                "recall": 0.7833333333333333,
-                "f1-score": 0.8623853211009175,
-                "support": 60.0
-            },
-            "accuracy": 0.9963054187192119,
-            "macro avg": {
-                "precision": 0.9779712932293336,
-                "recall": 0.8914166666666667,
-                "f1-score": 0.9302564478429316,
-                "support": 4060.0
-            },
-            "weighted avg": {
-                "precision": 0.9962036138830742,
-                "recall": 0.9963054187192119,
-                "f1-score": 0.9961215314300094,
-                "support": 4060.0
-            }
-        }
-    },
-    "dataset_quality_note": "Tranco top-site domains are provisional legitimate candidates, not independently verified safe URLs. Exact normalized URL duplicates are removed before splitting, but different URLs on the same domain may appear in both partitions. Metrics therefore describe URL-level held-out performance, not domain-level generalization."
+  "model_version": "url-lr-20261223-1929",
+  "trained_at": "2026-12-23T19:29:27+00:00",
+  "algorithm": "Character TF-IDF (3-5 chars) + 32 URL features + Logistic Regression",
+  "evaluated_with_threshold": 0.8,
+  "dataset_size": 108138,
+  "test_metrics": {
+    "accuracy": 0.9345,
+    "precision": 0.9778,
+    "recall": 0.7656,
+    "f1_score": 0.8588,
+    "false_positive_rate": 0.0061
+  },
+  "split": "Domain-aware (StratifiedGroupKFold): no domain is in both sets",
+  "training_size": 86512,
+  "test_size": 21626,
+  "class_counts": {
+    "0": 80000,
+    "1": 28138
+  },
+  "source_counts": {
+    "public_dataset": 87838,
+    "tranco_top_sites_proxy": 20000,
+    "openphish": 300
+  },
+  "metrics_at_threshold": {
+    "accuracy": 0.9344770184037733,
+    "precision": 0.9777576032682705,
+    "recall": 0.7655944553047805,
+    "f1_score": 0.8587660719625236,
+    "confusion_matrix": [
+      [
+        15901,
+        98
+      ],
+      [
+        1319,
+        4308
+      ]
+    ],
+    "classification_report": {
+      "legitimate": {
+        "precision": 0.9234030197444831,
+        "recall": 0.9938746171635727,
+        "f1-score": 0.957343688852765,
+        "support": 15999.0
+      },
+      "phishing": {
+        "precision": 0.9777576032682705,
+        "recall": 0.7655944553047805,
+        "f1-score": 0.8587660719625236,
+        "support": 5627.0
+      },
+      "accuracy": 0.9344770184037733,
+      "macro avg": {
+        "precision": 0.9505803115063769,
+        "recall": 0.8797345362341766,
+        "f1-score": 0.9080548804076443,
+        "support": 21626.0
+      },
+      "weighted avg": {
+        "precision": 0.9375458682364998,
+        "recall": 0.9344770184037733,
+        "f1-score": 0.9316941813043794,
+        "support": 21626.0
+      }
+    }
+  },
+  "metrics_at_0_5": {
+    "accuracy": 0.9294367890502173,
+    "precision": 0.8339032730825598,
+    "recall": 0.9100764172738581,
+    "f1_score": 0.8703263086335826,
+    "confusion_matrix": [
+      [
+        14979,
+        1020
+      ],
+      [
+        506,
+        5121
+      ]
+    ],
+    "classification_report": {
+      "legitimate": {
+        "precision": 0.9673232160154989,
+        "recall": 0.936246015375961,
+        "f1-score": 0.9515309363486215,
+        "support": 15999.0
+      },
+      "phishing": {
+        "precision": 0.8339032730825598,
+        "recall": 0.9100764172738581,
+        "f1-score": 0.8703263086335826,
+        "support": 5627.0
+      },
+      "accuracy": 0.9294367890502173,
+      "macro avg": {
+        "precision": 0.9006132445490294,
+        "recall": 0.9231612163249096,
+        "f1-score": 0.9109286224911021,
+        "support": 21626.0
+      },
+      "weighted avg": {
+        "precision": 0.9326078724991922,
+        "recall": 0.9294367890502173,
+        "f1-score": 0.9304018121392196,
+        "support": 21626.0
+      }
+    }
+  },
+  "recent_feed_phishing_in_test": 21,
+  "recent_feed_phishing_detection_rate": 0.09523809523809523,
+  "trusted_popular_domains": 19992,
+  "notes": "Metrics are for the ML model alone on held-out domains. Tranco domains are popular sites, not verified-safe URLs. The public dataset is older than the OpenPhish data."
 }
